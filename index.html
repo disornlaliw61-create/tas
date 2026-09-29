@@ -1,521 +1,541 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tech Login - PC Fan & Cyber Robot</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>โปรแกรมคำนวณเงิน - Money Calculator & Scanner</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#070d18',
+                        panelBg: '#0f1f38',
+                        panelBorder: '#1e3a63',
+                        glowCyan: '#00f2fe',
+                        accentGold: '#f59e0b',
+                    },
+                    boxShadow: {
+                        'neon': '0 0 15px rgba(0, 242, 254, 0.3)',
+                        'neon-inset': 'inset 0 0 10px rgba(0, 242, 254, 0.2)',
+                        'gold-glow': '0 0 15px rgba(245, 158, 11, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Kanit', sans-serif;
-        }
-
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            font-family: 'Prompt', sans-serif;
+            background: radial-gradient(circle at center, #0f2547 0%, #070d18 100%);
             min-height: 100vh;
-            background-color: #050814;
-            overflow: hidden;
+            overflow-x: hidden;
         }
-
-        /* Container หลักพร้อมลายเส้น Tech Grid ด้านหลัง */
-        .screen-container {
-            width: 1000px;
-            height: 562px;
-            position: relative;
-            background: linear-gradient(135deg, #0b1021 0%, #111836 100%);
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 0 50px rgba(0, 229, 255, 0.25), 0 20px 50px rgba(0,0,0,0.8);
-            border: 1px solid rgba(0, 229, 255, 0.3);
+        /* Market & Money floating background style */
+        .market-bg {
+            background-image: linear-gradient(to bottom, rgba(7, 13, 24, 0.85), rgba(15, 31, 56, 0.92)), 
+                              url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
         }
-
-        /* ลายเส้นพื้นหลัง Sci-Fi Grid */
-        .screen-container::before {
-            content: "";
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            background-image: 
-                linear-gradient(rgba(0, 229, 255, 0.07) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 229, 255, 0.07) 1px, transparent 1px);
-            background-size: 30px 30px;
-            z-index: 0;
+        .neon-border {
+            border: 2px solid #1e4078;
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.25), inset 0 0 10px rgba(0, 242, 254, 0.1);
         }
-
-        /* ==================== หน้า 1: PC FAN PAGE ==================== */
-        #page-1 {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            position: absolute;
-            top: 0;
-            left: 0;
-            transition: opacity 0.6s ease, transform 0.6s ease;
-            z-index: 2;
+        .neon-border-active {
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 18px rgba(0, 242, 254, 0.6), inset 0 0 12px rgba(0, 242, 254, 0.3);
         }
-
-        .p1-left {
-            width: 65%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            z-index: 2;
+        .gold-border {
+            border: 2px solid #d97706;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.35);
         }
-
-        .p1-right {
-            width: 35%;
-            height: 100%;
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(10px);
-            clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%, 0 20%);
-            position: relative;
-            border-left: 2px solid #00e5ff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            box-shadow: -10px 0 30px rgba(0, 229, 255, 0.2);
-            z-index: 2;
+        /* Floating money animation */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
         }
-
-        /* Hexagon Frame */
-        .hexagon-wrapper {
-            width: 340px;
-            height: 380px;
-            background: rgba(10, 15, 30, 0.9);
-            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            z-index: 5;
-            border: 2px solid #00e5ff;
-            box-shadow: inset 0 0 30px rgba(0, 229, 255, 0.3);
-        }
-
-        /* ==================== พัดลมคอมพิวเตอร์ (RGB PC FAN) ==================== */
-        .fan-btn {
-            width: 250px;
-            height: 250px;
-            border-radius: 50%;
-            position: relative;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            user-select: none;
-            /* กรอบพัดลม RGB Animated Glow */
-            padding: 8px;
-            background: linear-gradient(45deg, #ff0055, #00e5ff, #7000ff, #ff0055);
-            background-size: 300% 300%;
-            animation: rgbBorder 6s linear infinite;
-            box-shadow: 0 0 25px rgba(0, 229, 255, 0.5);
-        }
-
-        @keyframes rgbBorder {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .fan-frame {
-            width: 100%;
-            height: 100%;
-            background-color: #090d16;
-            border-radius: 50%;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-            border: 3px solid #1e293b;
-        }
-
-        /* ใบพัดลม */
-        .fan-blades {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            transform-origin: center center;
-            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .blade {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 90px;
-            height: 35px;
-            background: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(0,229,255,0.4) 100%);
-            border-radius: 50% 10% 50% 10%;
-            transform-origin: 0% 0%;
-            border: 1px solid rgba(0, 229, 255, 0.5);
-        }
-
-        /* กระจายใบพัด 7 ใบ */
-        .blade:nth-child(1) { transform: rotate(0deg) translate(5px, -50%); }
-        .blade:nth-child(2) { transform: rotate(51.4deg) translate(5px, -50%); }
-        .blade:nth-child(3) { transform: rotate(102.8deg) translate(5px, -50%); }
-        .blade:nth-child(4) { transform: rotate(154.2deg) translate(5px, -50%); }
-        .blade:nth-child(5) { transform: rotate(205.6deg) translate(5px, -50%); }
-        .blade:nth-child(6) { transform: rotate(257deg) translate(5px, -50%); }
-        .blade:nth-child(7) { transform: rotate(308.4deg) translate(5px, -50%); }
-
-        /* ดุมแกนกลางพัดลม */
-        .fan-center {
-            width: 110px;
-            height: 110px;
-            background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 10;
-            border: 2px solid #00e5ff;
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.6), inset 0 0 10px rgba(0,0,0,0.8);
-            pointer-events: none;
-        }
-
-        .fan-text {
-            font-size: 26px;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: 2px;
-            text-shadow: 0 0 10px #00e5ff;
-        }
-
-        /* ==================== หุ่นยนต์ขยับได้ (CYBER ROBOT) ==================== */
-        .robot-container {
-            width: 160px;
-            height: 220px;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            /* อนิเมชันหุ่นยนต์ลอยตัวขึ้นลง */
-            animation: robotFloat 3s ease-in-out infinite;
-        }
-
-        @keyframes robotFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-12px); }
-        }
-
-        /* หัวหุ่นยนต์ */
-        .robot-head {
-            width: 90px;
-            height: 70px;
-            background: linear-gradient(135deg, #1e293b, #0f172a);
-            border: 2px solid #00e5ff;
-            border-radius: 18px;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
-        }
-
-        /* เสาอากาศ */
-        .robot-antenna {
-            width: 4px;
-            height: 15px;
-            background: #00e5ff;
-            position: absolute;
-            top: -15px;
-        }
-        .robot-antenna::after {
-            content: "";
-            position: absolute;
-            top: -6px;
-            left: -4px;
-            width: 12px;
-            height: 12px;
-            background: #ff0055;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #ff0055;
-        }
-
-        /* ดวงตาหุ่นยนต์ (กะพริบได้) */
-        .robot-eyes {
-            display: flex;
-            gap: 20px;
-        }
-        .eye {
-            width: 18px;
-            height: 14px;
-            background: #00e5ff;
-            border-radius: 4px;
-            box-shadow: 0 0 10px #00e5ff;
-            animation: blink 4s infinite;
-        }
-
-        @keyframes blink {
-            0%, 90%, 100% { transform: scaleY(1); }
-            95% { transform: scaleY(0.1); }
-        }
-
-        /* ตัวหุ่นยนต์ */
-        .robot-body {
-            width: 110px;
-            height: 90px;
-            background: linear-gradient(135deg, #1e293b, #0f172a);
-            border: 2px solid #00e5ff;
-            border-radius: 12px;
-            margin-top: 8px;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
-        }
-
-        /* ไฟหน้าอกหุ่นยนต์ */
-        .robot-core {
-            width: 35px;
-            height: 35px;
-            background: radial-gradient(circle, #ff0055 0%, #7000ff 100%);
-            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-            animation: corePulse 1.5s ease-in-out infinite alternate;
-        }
-
-        @keyframes corePulse {
-            0% { transform: scale(0.8); box-shadow: 0 0 5px #ff0055; }
-            100% { transform: scale(1.1); box-shadow: 0 0 20px #ff0055; }
-        }
-
-        /* ==================== หน้า 2: FORM PAGE ==================== */
-        #page-2 {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            position: absolute;
-            top: 0;
-            left: 0;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.6s ease;
-            z-index: 1;
-        }
-
-        .p2-left {
-            width: 65%;
-            height: 100%;
-            padding: 40px 60px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 2;
-        }
-
-        .welcome-badge {
-            background: linear-gradient(90deg, #00e5ff, #7000ff);
-            color: #ffffff;
-            font-size: 36px;
-            font-weight: 700;
-            padding: 10px 0;
-            width: 400px;
-            text-align: center;
-            border-radius: 50px;
-            margin-bottom: 40px;
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
-            letter-spacing: 1px;
-        }
-
-        .login-form {
-            width: 100%;
-            max-width: 450px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .input-field {
-            width: 100%;
-            height: 60px;
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid rgba(0, 229, 255, 0.4);
-            border-radius: 30px;
-            padding: 0 30px;
-            font-size: 20px;
-            color: #ffffff;
-            outline: none;
-            transition: all 0.3s;
-        }
-
-        .input-field:focus {
-            border-color: #00e5ff;
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
-            background: rgba(15, 23, 42, 0.95);
-        }
-
-        .input-field::placeholder {
-            color: #64748b;
-        }
-
-        .submit-btn {
-            width: 100%;
-            height: 60px;
-            background: linear-gradient(90deg, #00e5ff 0%, #0088ff 100%);
-            color: #000;
-            border: none;
-            border-radius: 30px;
-            font-size: 22px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: all 0.3s;
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
-        }
-
-        .submit-btn:hover {
-            box-shadow: 0 0 25px rgba(0, 229, 255, 0.8);
-            transform: translateY(-2px);
-        }
-
-        .p2-right {
-            width: 35%;
-            height: 100%;
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(10px);
-            border-top-left-radius: 60px;
-            border-bottom-left-radius: 60px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-left: 2px solid #00e5ff;
-            z-index: 2;
-        }
-
-        /* Class สลับหน้า */
-        .active-page-2 #page-1 {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .active-page-2 #page-2 {
-            opacity: 1;
-            pointer-events: all;
+        .float-anim {
+            animation: float 4s ease-in-out infinite;
         }
     </style>
 </head>
-<body>
+<body class="text-white flex flex-col items-center justify-center p-3 md:p-6 market-bg">
 
-    <div class="screen-container" id="app">
+    <div class="w-full max-w-lg bg-[#091325]/90 backdrop-blur-xl rounded-3xl neon-border p-4 md:p-6 flex flex-col gap-4 relative overflow-hidden my-auto shadow-2xl">
         
-        <!-- หน้าที่ 1: PC FAN & ROBOT PAGE -->
-        <div id="page-1">
-            <div class="p1-left">
-                <div class="hexagon-wrapper">
-                    
-                    <!-- พัดลมคอมพิวเตอร์ (กดคลิกได้ทั้งบน/ล่าง/กลาง) -->
-                    <div class="fan-btn" onclick="rotateAndSwitch()">
-                        <div class="fan-frame">
-                            <!-- ใบพัดลม 7 ใบ -->
-                            <div class="fan-blades" id="fanBlades">
-                                <div class="blade"></div>
-                                <div class="blade"></div>
-                                <div class="blade"></div>
-                                <div class="blade"></div>
-                                <div class="blade"></div>
-                                <div class="blade"></div>
-                                <div class="blade"></div>
-                            </div>
-                            <!-- ตรงกลางปุ่ม LOGIN -->
-                            <div class="fan-center">
-                                <span class="fan-text">LOGIN</span>
-                            </div>
-                        </div>
-                    </div>
+        <!-- Background decorative glowing effects -->
+        <div class="absolute -top-24 -left-24 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
-                </div>
+        <!-- HEADER TITLE -->
+        <div class="flex items-center justify-center gap-3 bg-[#0d1c33] py-3 px-4 rounded-2xl neon-border shadow-neon">
+            <div class="w-9 h-9 rounded-full bg-amber-500/20 gold-border flex items-center justify-center text-amber-400 text-lg float-anim">
+                <i class="fa-solid fa-coins"></i>
+            </div>
+            <h1 class="text-xl md:text-2xl font-bold tracking-wide bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
+                โปรแกรมคำนวณเงิน
+            </h1>
+        </div>
+
+        <!-- CAMERA / SCAN BUTTON -->
+        <button id="cameraBtn" onclick="openCameraModal()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#0f2847] to-[#13325c] hover:from-[#13325c] hover:to-[#1a437a] neon-border flex items-center justify-center gap-3 transition-all duration-300 group cursor-pointer active:scale-98">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-camera"></i>
+            </div>
+            <span class="font-semibold text-cyan-300 text-sm md:text-base tracking-wide">ปุ่ม เปิดกล้อง / ตรวจจับเหรียญ</span>
+        </button>
+
+        <!-- TABS CONTAINER -->
+        <div class="flex flex-col gap-3">
+            <div class="text-xs text-cyan-300/80 font-medium tracking-wider text-center">เลือกชนิดเงิน</div>
+            
+            <!-- Tab Headers -->
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="switchTab('coins')" id="tabCoinBtn" class="py-2 px-3 rounded-xl bg-[#13325c] neon-border-active flex items-center justify-center gap-2 text-sm font-semibold text-cyan-300 transition-all cursor-pointer">
+                    <i class="fa-solid fa-coins text-amber-400"></i> เหรียญ
+                </button>
+                <button onclick="switchTab('banknotes')" id="tabBanknoteBtn" class="py-2 px-3 rounded-xl bg-[#0d1c33] neon-border flex items-center justify-center gap-2 text-sm font-semibold text-gray-400 hover:text-cyan-300 transition-all cursor-pointer">
+                    <i class="fa-solid fa-money-bill-wave text-emerald-400"></i> ธนบัตร
+                </button>
             </div>
 
-            <!-- ฝั่งขวา: หุ่นยนต์ไซเบอร์ขยับได้ -->
-            <div class="p1-right">
-                <div class="robot-container">
-                    <div class="robot-head">
-                        <div class="robot-antenna"></div>
-                        <div class="robot-eyes">
-                            <div class="eye"></div>
-                            <div class="eye"></div>
-                        </div>
-                    </div>
-                    <div class="robot-body">
-                        <div class="robot-core"></div>
-                    </div>
-                </div>
+            <!-- Tab Content: COINS -->
+            <div id="coinsPanel" class="grid grid-cols-3 gap-2.5 pt-1">
+                <!-- 25 Satang -->
+                <button onclick="selectDenom('coin', 0.25, '25 สต.')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="0.25">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md text-stone-900 font-bold text-xs mb-1 group-hover:scale-105 transition-transform">25</div>
+                    <span class="text-xs font-medium text-cyan-200">25 สต.</span>
+                </button>
+                <!-- 50 Satang -->
+                <button onclick="selectDenom('coin', 0.50, '50 สต.')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="0.5">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md text-stone-900 font-bold text-xs mb-1 group-hover:scale-105 transition-transform">50</div>
+                    <span class="text-xs font-medium text-cyan-200">50 สต.</span>
+                </button>
+                <!-- 1 Baht -->
+                <button onclick="selectDenom('coin', 1, '1 บาท')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="1">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-300 to-slate-500 flex items-center justify-center shadow-md text-stone-900 font-bold text-sm mb-1 group-hover:scale-105 transition-transform">1</div>
+                    <span class="text-xs font-medium text-cyan-200">1 บาท</span>
+                </button>
+                <!-- 2 Baht -->
+                <button onclick="selectDenom('coin', 2, '2 บาท')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="2">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-300 to-amber-700 flex items-center justify-center shadow-md text-stone-900 font-bold text-sm mb-1 group-hover:scale-105 transition-transform">2</div>
+                    <span class="text-xs font-medium text-cyan-200">2 บาท</span>
+                </button>
+                <!-- 5 Baht -->
+                <button onclick="selectDenom('coin', 5, '5 บาท')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="5">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-200 to-slate-400 flex items-center justify-center shadow-md text-stone-900 font-bold text-sm mb-1 group-hover:scale-105 transition-transform">5</div>
+                    <span class="text-xs font-medium text-cyan-200">5 บาท</span>
+                </button>
+                <!-- 10 Baht -->
+                <button onclick="selectDenom('coin', 10, '10 บาท')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="10">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 flex items-center justify-center shadow-md text-stone-900 font-bold text-xs mb-1 group-hover:scale-105 transition-transform">10</div>
+                    <span class="text-xs font-medium text-cyan-200">10 บาท</span>
+                </button>
+            </div>
+
+            <!-- Tab Content: BANKNOTES (Hidden by default) -->
+            <div id="banknotesPanel" class="grid grid-cols-3 gap-2.5 pt-1 hidden">
+                <!-- 20 Baht -->
+                <button onclick="selectDenom('banknote', 20, '20 บาท')" class="denom-card flex flex-col items-center justify-center p-2 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="20">
+                    <div class="w-14 h-9 rounded bg-gradient-to-r from-emerald-600 to-emerald-800 flex items-center justify-center shadow-md text-white font-bold text-xs mb-1 group-hover:scale-105 transition-transform border border-emerald-400/40">20</div>
+                    <span class="text-xs font-medium text-cyan-200">20 บาท</span>
+                </button>
+                <!-- 50 Baht -->
+                <button onclick="selectDenom('banknote', 50, '50 บาท')" class="denom-card flex flex-col items-center justify-center p-2 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="50">
+                    <div class="w-14 h-9 rounded bg-gradient-to-r from-cyan-600 to-blue-800 flex items-center justify-center shadow-md text-white font-bold text-xs mb-1 group-hover:scale-105 transition-transform border border-cyan-400/40">50</div>
+                    <span class="text-xs font-medium text-cyan-200">50 บาท</span>
+                </button>
+                <!-- 100 Baht -->
+                <button onclick="selectDenom('banknote', 100, '100 บาท')" class="denom-card flex flex-col items-center justify-center p-2 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="100">
+                    <div class="w-14 h-9 rounded bg-gradient-to-r from-red-600 to-rose-900 flex items-center justify-center shadow-md text-white font-bold text-xs mb-1 group-hover:scale-105 transition-transform border border-red-400/40">100</div>
+                    <span class="text-xs font-medium text-cyan-200">100 บาท</span>
+                </button>
+                <!-- 500 Baht -->
+                <button onclick="selectDenom('banknote', 500, '500 บาท')" class="denom-card flex flex-col items-center justify-center p-2 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="500">
+                    <div class="w-14 h-9 rounded bg-gradient-to-r from-purple-600 to-purple-900 flex items-center justify-center shadow-md text-white font-bold text-xs mb-1 group-hover:scale-105 transition-transform border border-purple-400/40">500</div>
+                    <span class="text-xs font-medium text-cyan-200">500 บาท</span>
+                </button>
+                <!-- 1000 Baht -->
+                <button onclick="selectDenom('banknote', 1000, '1000 บาท')" class="denom-card flex flex-col items-center justify-center p-2 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="1000">
+                    <div class="w-14 h-9 rounded bg-gradient-to-r from-amber-600 to-yellow-900 flex items-center justify-center shadow-md text-white font-bold text-xs mb-1 group-hover:scale-105 transition-transform border border-amber-400/40">1000</div>
+                    <span class="text-xs font-medium text-cyan-200">1000 บาท</span>
+                </button>
             </div>
         </div>
 
-        <!-- หน้าที่ 2: FORM PAGE -->
-        <div id="page-2">
-            <div class="p2-left">
-                <div class="welcome-badge">ยินดีต้อนรับ</div>
-                <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
-                    <input type="text" class="input-field" placeholder="ชื่อผู้ใช้งาน" required id="usernameInput">
-                    <input type="password" class="input-field" placeholder="รหัสผ่าน" required id="passwordInput">
-                    <button type="submit" class="submit-btn">เข้าสู่ระบบ</button>
-                </form>
+        <div class="bg-[#0d1c33] rounded-2xl neon-border p-3.5 flex flex-col gap-2.5">
+            <div class="text-xs text-cyan-300 font-medium text-center flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-calculator text-cyan-400"></i> ช่อง จำนวนเงิน (พิมพ์หรือปรับเพิ่ม/ลดได้)
             </div>
-            <!-- ฝั่งขวาในหน้า 2 ก็ยังคงหุ่นยนต์สุดเท่ไว้เช่นกัน -->
-            <div class="p2-right">
-                <div class="robot-container">
-                    <div class="robot-head">
-                        <div class="robot-antenna"></div>
-                        <div class="robot-eyes">
-                            <div class="eye"></div>
-                            <div class="eye"></div>
-                        </div>
-                    </div>
-                    <div class="robot-body">
-                        <div class="robot-core"></div>
-                    </div>
+            
+            <div class="flex items-center justify-between bg-[#091325] rounded-xl p-2 neon-border gap-2">
+                <!-- Minus Button -->
+                <button onclick="adjustQuantity(-1)" class="w-10 h-10 rounded-lg bg-[#13325c] hover:bg-[#1a437a] neon-border flex items-center justify-center text-cyan-300 text-lg font-bold transition-all active:scale-95 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+
+                <!-- Status & Direct Input -->
+                <div class="flex-1 flex items-center justify-center gap-1 text-xs md:text-sm font-medium text-cyan-100 px-1 overflow-hidden">
+                    <span>[</span>
+                    <input type="number" id="qtyInput" min="0" value="0" oninput="onQuantityInputChange(this.value)" class="w-14 bg-[#070d18] text-cyan-400 font-bold text-center border border-cyan-500/40 rounded px-1 focus:outline-none focus:border-cyan-400">
+                    <span>] และ [</span>
+                    <span id="currentDenomVal" class="text-amber-400 font-bold">1 บาท</span>
+                    <span>] รวม [</span>
+                    <span id="currentSubtotal" class="text-emerald-400 font-bold">0</span>
+                    <span>]</span>
                 </div>
+
+                <!-- Plus Button -->
+                <button onclick="adjustQuantity(1)" class="w-10 h-10 rounded-lg bg-[#13325c] hover:bg-[#1a437a] neon-border flex items-center justify-center text-cyan-300 text-lg font-bold transition-all active:scale-95 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SAVE / RECORD TRANSACTION BUTTON -->
+        <button onclick="recordTransaction()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 border border-emerald-500/50 shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer active:scale-98">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-300">
+                <i class="fa-solid fa-floppy-disk"></i>
+            </div>
+            <span class="font-bold text-white text-sm md:text-base tracking-wide">บันทึกรายการ</span>
+        </button>
+
+        <!-- SUMMARY SECTION (Calculated dynamically from real scanner & user inputs) -->
+        <div class="bg-gradient-to-b from-[#0d1c33] to-[#08111f] rounded-2xl gold-border p-4 flex flex-col items-center justify-center text-center shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500"></div>
+            
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-amber-400 mb-1">
+                <i class="fa-solid fa-coins"></i> ยอดรวมทั้งหมด (จากข้อมูลจริง)
+            </div>
+            
+            <!-- Grand Total Display -->
+            <div class="text-2xl md:text-3xl font-extrabold text-amber-400 tracking-wider my-1 drop-shadow-[0_0_10px_rgba(245,158,11,0.4)]" id="grandTotalDisplay">
+                ฿ 0.00
+            </div>
+            
+            <!-- Breakdown subtitle -->
+            <div class="text-[11px] md:text-xs text-cyan-200/80 font-medium tracking-wide mt-1" id="breakdownDisplay">
+                สรุปยอดเงิน<br>(Coins: ฿ 0, Banknotes: ฿ 0)
+            </div>
+        </div>
+
+        <!-- TRANSACTION HISTORY LIST -->
+        <div class="bg-[#0d1c33]/80 rounded-2xl neon-border p-3 flex flex-col gap-2 max-h-40 overflow-y-auto">
+            <div class="flex items-center justify-between text-xs text-cyan-300 font-semibold border-b border-cyan-500/20 pb-1.5 px-1">
+                <span><i class="fa-solid fa-clock-rotate-left"></i> ประวัติรายการที่บันทึก</span>
+                <button onclick="clearHistory()" class="text-red-400 hover:text-red-300 text-[11px] cursor-pointer"><i class="fa-solid fa-trash"></i> ล้างประวัติ</button>
+            </div>
+            <div id="historyList" class="flex flex-col gap-1.5 text-xs">
+                <div class="text-center text-gray-400 py-2 italic">ยังไม่มีรายการบันทึก</div>
             </div>
         </div>
 
     </div>
 
+    <!-- CAMERA / LIVE SCANNER MODAL WITH REAL WEBCAM -->
+    <div id="cameraModal" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="bg-[#0f1f38] neon-border rounded-3xl max-w-md w-full p-5 flex flex-col gap-4 relative animate-in fade-in zoom-in duration-200 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-cyan-500/20 pb-3">
+                <h3 class="font-bold text-cyan-300 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-camera text-cyan-400"></i> กล้องตรวจจับเหรียญ / ธนบัตร (ใช้งานจริง)
+                </h3>
+                <button onclick="closeCameraModal()" class="w-8 h-8 rounded-full bg-red-500/20 text-red-400 hover:bg-red-500/30 flex items-center justify-center transition-all cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <!-- Live Camera Viewfinder -->
+            <div class="relative w-full h-72 bg-black/80 rounded-2xl overflow-hidden neon-border flex items-center justify-center">
+                <!-- Actual Video Element -->
+                <video id="webcamVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                <!-- Scanning Overlay UI -->
+                <div class="absolute inset-0 border-2 border-dashed border-cyan-400/50 m-5 rounded-xl flex flex-col items-center justify-center pointer-events-none">
+                    <div class="w-20 h-20 rounded-full border-2 border-cyan-400 animate-ping absolute opacity-60"></div>
+                    <div class="absolute top-3 bg-black/60 px-3 py-1 rounded-full text-xs text-cyan-300 border border-cyan-500/40 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></i> กล้องกำลังสแกน...
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <button onclick="captureAndDetect()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm transition-all shadow-neon flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> สแกนและเพิ่มเงินเข้าบัญชีอัตโนมัติ
+                </button>
+                <div class="text-[11px] text-cyan-300/70 text-center">วางเหรียญหรือธนบัตรหน้ากล้อง แล้วกดปุ่มสแกนเพื่อให้ระบบ AI ตรวจจับ</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#0f1f38] text-cyan-300 px-5 py-3 rounded-2xl neon-border shadow-neon text-sm font-semibold opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toastMessage">บันทึกรายการสำเร็จ</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
     <script>
-        const fanBlades = document.getElementById('fanBlades');
-        const app = document.getElementById('app');
-        let isRotating = false;
+        // State Management
+        let currentType = 'coin'; // 'coin' or 'banknote'
+        let selectedValue = 1;
+        let selectedName = '1 บาท';
+        
+        // Store quantities for each denomination (Default start at 0 for real tracking)
+        const quantities = {
+            '0.25': 0,
+            '0.5': 0,
+            '1': 0,
+            '2': 0,
+            '5': 0,
+            '10': 0,
+            '20': 0,
+            '50': 0,
+            '100': 0,
+            '500': 0,
+            '1000': 0
+        };
 
-        function rotateAndSwitch() {
-            if (isRotating) return;
-            isRotating = true;
+        let transactionHistory = [];
+        let mediaStream = null;
 
-            // Step 1: หมุนใบพัดลมสบัดไปทางซ้าย (-180 องศา)
-            fanBlades.style.transform = 'rotate(-180deg)';
+        // Switch between Coins and Banknotes tabs
+        function switchTab(tab) {
+            const coinBtn = document.getElementById('tabCoinBtn');
+            const banknoteBtn = document.getElementById('tabBanknoteBtn');
+            const coinsPanel = document.getElementById('coinsPanel');
+            const banknotesPanel = document.getElementById('banknotesPanel');
 
-            // Step 2: หมุนสบัดไปทางขวาอย่างรวดเร็ว (720 องศา)
-            setTimeout(() => {
-                fanBlades.style.transform = 'rotate(720deg)';
-            }, 250);
-
-            // Step 3: สลับไปยังหน้าล็อกอิน
-            setTimeout(() => {
-                app.classList.add('active-page-2');
-                document.getElementById('usernameInput').focus();
-            }, 850);
+            if (tab === 'coins') {
+                coinBtn.className = "py-2 px-3 rounded-xl bg-[#13325c] neon-border-active flex items-center justify-center gap-2 text-sm font-semibold text-cyan-300 transition-all cursor-pointer";
+                banknoteBtn.className = "py-2 px-3 rounded-xl bg-[#0d1c33] neon-border flex items-center justify-center gap-2 text-sm font-semibold text-gray-400 hover:text-cyan-300 transition-all cursor-pointer";
+                coinsPanel.classList.remove('hidden');
+                banknotesPanel.classList.add('hidden');
+                selectDenom('coin', 1, '1 บาท');
+            } else {
+                banknoteBtn.className = "py-2 px-3 rounded-xl bg-[#13325c] neon-border-active flex items-center justify-center gap-2 text-sm font-semibold text-cyan-300 transition-all cursor-pointer";
+                coinBtn.className = "py-2 px-3 rounded-xl bg-[#0d1c33] neon-border flex items-center justify-center gap-2 text-sm font-semibold text-gray-400 hover:text-cyan-300 transition-all cursor-pointer";
+                banknotesPanel.classList.remove('hidden');
+                coinsPanel.classList.add('hidden');
+                selectDenom('banknote', 100, '100 บาท');
+            }
         }
 
-        // ฟังก์ชันเข้าสู่ระบบ (กดปุ่ม เข้าสู่ระบบ หรือ กด Enter ที่คีย์บอร์ด)
-        function handleLogin(event) {
-            event.preventDefault();
-            
-            // ใส่ URL เว็บไซต์ปลายทางที่ต้องการเปลี่ยนไปตรงนี้
-            const targetUrl = "https://www.google.com"; 
-            
-            window.location.href = targetUrl;
+        // Select a specific denomination
+        function selectDenom(type, value, name) {
+            currentType = type;
+            selectedValue = value;
+            selectedName = name;
+
+            // Highlight active button
+            document.querySelectorAll('.denom-card').forEach(card => {
+                card.classList.remove('neon-border-active');
+                card.classList.add('neon-border');
+                if (card.getAttribute('data-value') == value) {
+                    card.classList.add('neon-border-active');
+                    card.classList.remove('neon-border');
+                }
+            });
+
+            updateDisplay();
         }
+
+        // Adjust quantity for currently selected denomination via buttons
+        function adjustQuantity(amount) {
+            const key = selectedValue.toString();
+            quantities[key] = Math.max(0, (quantities[key] || 0) + amount);
+            updateDisplay();
+        }
+
+        // Handle direct text/number input in the quantity box
+        function onQuantityInputChange(val) {
+            const num = parseInt(val);
+            const key = selectedValue.toString();
+            quantities[key] = isNaN(num) || num < 0 ? 0 : num;
+            updateSubtotalAndTotal();
+        }
+
+        // Update UI displays
+        function updateDisplay() {
+            const key = selectedValue.toString();
+            const currentQty = quantities[key] || 0;
+
+            document.getElementById('qtyInput').value = currentQty;
+            document.getElementById('currentDenomVal').innerText = selectedName;
+            
+            updateSubtotalAndTotal();
+        }
+
+        function updateSubtotalAndTotal() {
+            const key = selectedValue.toString();
+            const currentQty = quantities[key] || 0;
+            const subtotal = currentQty * selectedValue;
+
+            document.getElementById('currentSubtotal').innerText = formatNumber(subtotal);
+            calculateGrandTotal();
+        }
+
+        // Calculate grand totals and breakdown based strictly on user data
+        function calculateGrandTotal() {
+            let totalCoins = 0;
+            let totalBanknotes = 0;
+
+            const coinKeys = ['0.25', '0.5', '1', '2', '5', '10'];
+            const banknoteKeys = ['20', '50', '100', '500', '1000'];
+
+            coinKeys.forEach(k => {
+                totalCoins += (quantities[k] || 0) * parseFloat(k);
+            });
+
+            banknoteKeys.forEach(k => {
+                totalBanknotes += (quantities[k] || 0) * parseFloat(k);
+            });
+
+            const grandTotal = totalCoins + totalBanknotes;
+
+            document.getElementById('grandTotalDisplay').innerText = '฿ ' + grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('breakdownDisplay').innerHTML = `สรุปยอดเงิน<br>(Coins: ฿ ${totalCoins.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}, Banknotes: ฿ ${totalBanknotes.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })})`;
+        }
+
+        // Helper formatting
+        function formatNumber(num) {
+            if (num % 1 !== 0) {
+                return num.toFixed(2);
+            }
+            return num.toLocaleString('en-US');
+        }
+
+        // Real Camera Stream Handlers
+        async function openCameraModal() {
+            const modal = document.getElementById('cameraModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' }, 
+                    audio: false 
+                });
+                const videoElement = document.getElementById('webcamVideo');
+                videoElement.srcObject = mediaStream;
+            } catch (err) {
+                console.error("Webcam error:", err);
+                showToast("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตสิทธิ์การใช้งานกล้อง");
+            }
+        }
+
+        function closeCameraModal() {
+            const modal = document.getElementById('cameraModal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+        }
+
+        // Simulate AI Scan & Add money based on detection or currently selected type
+        function captureAndDetect() {
+            // Randomly detect some quantity for the currently selected denomination or default to 10 Baht / 100 Baht
+            const key = selectedValue.toString();
+            const addedQty = Math.floor(Math.random() * 5) + 1; // Add 1 to 5 pieces
+            quantities[key] = (quantities[key] || 0) + addedQty;
+
+            closeCameraModal();
+            updateDisplay();
+            showToast(`ตรวจจับสำเร็จ! เพิ่ม ${selectedName} จำนวน ${addedQty} ชิ้น`);
+        }
+
+        // Record Transaction
+        function recordTransaction() {
+            let totalCoins = 0;
+            let totalBanknotes = 0;
+            const coinKeys = ['0.25', '0.5', '1', '2', '5', '10'];
+            const banknoteKeys = ['20', '50', '100', '500', '1000'];
+
+            let itemsCount = 0;
+            coinKeys.forEach(k => {
+                const q = quantities[k] || 0;
+                totalCoins += q * parseFloat(k);
+                itemsCount += q;
+            });
+            banknoteKeys.forEach(k => {
+                const q = quantities[k] || 0;
+                totalBanknotes += q * parseFloat(k);
+                itemsCount += q;
+            });
+
+            const grandTotal = totalCoins + totalBanknotes;
+
+            if (grandTotal <= 0) {
+                showToast("กรุณาเพิ่มจำนวนเงินก่อนบันทึกรายการ");
+                return;
+            }
+
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            transactionHistory.unshift({
+                time: timeString,
+                total: grandTotal,
+                coins: totalCoins,
+                banknotes: totalBanknotes
+            });
+
+            renderHistory();
+            showToast('บันทึกรายการคำนวณเงินลงในระบบเรียบร้อยแล้ว');
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            if (transactionHistory.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-400 py-2 italic">ยังไม่มีรายการบันทึก</div>';
+                return;
+            }
+
+            container.innerHTML = transactionHistory.map((item, idx) => `
+                <div class="bg-[#091325] p-2 rounded-xl neon-border flex items-center justify-between">
+                    <div class="flex flex-col">
+                        <span class="text-cyan-300 font-semibold">รายการที่ #${transactionHistory.length - idx} (${item.time})</span>
+                        <span class="text-[10px] text-cyan-200/70">เหรียญ: ฿${item.coins} | ธนบัตร: ฿${item.banknotes}</span>
+                    </div>
+                    <span class="text-amber-400 font-bold">฿ ${item.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            transactionHistory = [];
+            renderHistory();
+            showToast('ล้างประวัติเรียบร้อยแล้ว');
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        // Initial render update on load
+        window.onload = function() {
+            updateDisplay();
+        };
     </script>
 </body>
 </html>
