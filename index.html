@@ -1,531 +1,1524 @@
 <!DOCTYPE html>
-<html lang="th" class="dark">
+<html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>โปรแกรมคำนวณเงิน - Money Calculator & Scanner</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        darkBg: '#070d18',
-                        panelBg: '#0f1f38',
-                        panelBorder: '#1e3a63',
-                        glowCyan: '#00f2fe',
-                        accentGold: '#f59e0b',
-                    },
-                    boxShadow: {
-                        'neon': '0 0 15px rgba(0, 242, 254, 0.3)',
-                        'neon-inset': 'inset 0 0 10px rgba(0, 242, 254, 0.2)',
-                        'gold-glow': '0 0 15px rgba(245, 158, 11, 0.4)',
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts Prompt -->
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Prompt', sans-serif;
-            background: radial-gradient(circle at center, #0f2547 0%, #070d18 100%);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-        .market-bg {
-            background-image: linear-gradient(to bottom, rgba(7, 13, 24, 0.85), rgba(15, 31, 56, 0.92)), 
-                              url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1920&q=80');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }
-        .neon-border {
-            border: 2px solid #1e4078;
-            box-shadow: 0 0 12px rgba(0, 242, 254, 0.25), inset 0 0 10px rgba(0, 242, 254, 0.1);
-        }
-        .neon-border-active {
-            border: 2px solid #00f2fe;
-            box-shadow: 0 0 18px rgba(0, 242, 254, 0.6), inset 0 0 12px rgba(0, 242, 254, 0.3);
-        }
-        .gold-border {
-            border: 2px solid #d97706;
-            box-shadow: 0 0 15px rgba(245, 158, 11, 0.35);
-        }
-        @keyframes float {
-            0% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-10px) rotate(3deg); }
-            100% { transform: translateY(0px) rotate(0deg); }
-        }
-        .float-anim {
-            animation: float 4s ease-in-out infinite;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สถาบันเทคโนโลยีดิศร (DISORN TECHNOLOGICAL INSTITUTE)</title>
+  <!-- Google Fonts: Kanit & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,700;1,800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      /* =====================================================================
+         [ตั้งค่าภาพหน้าปก - แก้ลิงก์ได้ทั้งตรงนี้และในส่วน <script> ด้านล่าง]
+         ===================================================================== */
+      --hero-bg-image: url('https://images.unsplash.com/photo-1562774053-701939374585?q=80&w=2086&auto=format&fit=crop');
+      
+      --primary-purple: #6b21a8;
+      --neon-purple: #a855f7;
+      --bright-purple: #c084fc;
+      --dark-navy: #141226;
+      --card-dark: #1c1a33;
+      --metallic-light: #f1f5f9;
+      --metallic-border: #cbd5e1;
+      --text-dark: #1e1b4b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Prompt', 'Kanit', sans-serif;
+      background: #0f0d1e;
+      color: #fff;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* ================= 1. TOP NAVBAR ================= */
+    .navbar {
+      background: linear-gradient(90deg, #131126 0%, #231b42 50%, #16142c 100%);
+      border-bottom: 2px solid rgba(168, 85, 247, 0.5);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      padding: 10px 24px;
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 60%, #e2e8f0 100%);
+      border: 2px solid #d97706;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
+      flex-shrink: 0;
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-divider {
+      width: 2px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .brand-text h1 {
+      font-family: 'Kanit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .brand-text p {
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    /* Navigation Links */
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      border-radius: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .nav-link:hover {
+      color: #fff;
+      background: rgba(168, 85, 247, 0.2);
+    }
+
+    .nav-link.active {
+      background: linear-gradient(135deg, #9333ea 0%, #6b21a8 100%);
+      color: #fff;
+      font-weight: 600;
+      transform: skewX(-14deg);
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.7), inset 0 1px 1px rgba(255,255,255,0.4);
+      border: 1px solid #c084fc;
+    }
+
+    .nav-link.active > * {
+      transform: skewX(14deg);
+    }
+
+    /* Dropdown Menu */
+    .dropdown-menu {
+      position: absolute;
+      top: 110%;
+      left: 0;
+      min-width: 210px;
+      background: #1b1836;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 8px;
+      padding: 6px 0;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 950;
+    }
+
+    .nav-item:hover .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      transition: background 0.2s;
+    }
+
+    .dropdown-menu a:hover {
+      background: rgba(147, 51, 234, 0.35);
+      color: #fff;
+      padding-left: 20px;
+    }
+
+    /* Search & Social */
+    .nav-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: rgba(15, 13, 30, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      padding: 4px 12px;
+      width: 200px;
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      width: 100%;
+    }
+
+    .search-box input::placeholder {
+      color: #94a3b8;
+    }
+
+    .search-box button {
+      background: none;
+      border: none;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .social-icons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .social-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      color: #1e1b4b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .social-btn:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 10px #c084fc;
+    }
+
+    /* ================= 2. HERO BANNER ================= */
+    .hero-section {
+      position: relative;
+      width: 100%;
+      min-height: 450px;
+      background-image: var(--hero-bg-image);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 40px 24px 0 24px;
+      overflow: hidden;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(20, 14, 46, 0.82) 0%, rgba(45, 20, 88, 0.45) 45%, rgba(20, 14, 46, 0.25) 100%),
+        linear-gradient(180deg, rgba(19, 17, 38, 0.3) 0%, rgba(19, 17, 38, 0.1) 60%, rgba(15, 13, 30, 0.95) 100%);
+      pointer-events: none;
+    }
+
+    .hero-streak {
+      position: absolute;
+      top: 0;
+      left: -5%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(125deg, rgba(168, 85, 247, 0.45) 0%, rgba(147, 51, 234, 0.1) 40%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 15px;
+    }
+
+    .hero-left {
+      max-width: 720px;
+    }
+
+    .hero-title-3d {
+      font-family: 'Kanit', sans-serif;
+      font-size: clamp(2.8rem, 5.5vw, 4.4rem);
+      font-weight: 800;
+      font-style: italic;
+      line-height: 1.02;
+      letter-spacing: 1.5px;
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 48%, #94a3b8 52%, #f8fafc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 0 #3b0764) drop-shadow(0 0 18px rgba(168, 85, 247, 0.85));
+      margin-bottom: 10px;
+    }
+
+    .hero-slogan {
+      font-family: 'Kanit', sans-serif;
+      font-size: clamp(1.25rem, 2.5vw, 1.85rem);
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 15px rgba(168, 85, 247, 0.8);
+      margin-bottom: 18px;
+    }
+
+    .hero-ribbon {
+      display: inline-block;
+      background: linear-gradient(90deg, #581c87 0%, #7e22ce 50%, #4c1d95 100%);
+      border: 1.5px solid #c084fc;
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.7);
+      padding: 8px 34px;
+      transform: skewX(-18deg);
+      margin-left: 10px;
+    }
+
+    .hero-ribbon-inner {
+      transform: skewX(18deg);
+      text-align: center;
+    }
+
+    .hero-ribbon-inner h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .hero-ribbon-inner span {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 1.2px;
+      color: #e9d5ff;
+    }
+
+    .hero-right-badge {
+      align-self: flex-end;
+      text-align: right;
+      margin-bottom: 15px;
+      transform: rotate(-4deg);
+    }
+
+    .hero-right-badge p {
+      font-family: 'Kanit', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-style: italic;
+      line-height: 1.15;
+      color: #fff;
+      text-shadow: 0 3px 8px rgba(0,0,0,0.9), 0 0 12px #7e22ce;
+    }
+
+    .hero-right-badge span {
+      color: #e879f9;
+      font-size: 1.9rem;
+    }
+
+    /* ================= 3. 7 DEPARTMENT CARDS ================= */
+    .dept-wrapper {
+      position: relative;
+      z-index: 5;
+      max-width: 1400px;
+      width: 100%;
+      margin: 25px auto 0 auto;
+    }
+
+    .dept-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 12px;
+    }
+
+    .dept-card {
+      position: relative;
+      background: linear-gradient(180deg, #322f4d 0%, #1c1a2e 100%);
+      border: 1.5px solid #64748b;
+      border-top: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 20px 8px 16px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transform: skewX(-10deg);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .dept-card-inner {
+      transform: skewX(10deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dept-card i {
+      font-size: 2rem;
+      color: #e2e8f0;
+      transition: all 0.3s ease;
+    }
+
+    .dept-card span {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #f8fafc;
+    }
+
+    .dept-card:hover,
+    .dept-card.featured {
+      background: linear-gradient(180deg, #7e22ce 0%, #3b0764 100%);
+      border: 2px solid #e879f9;
+      box-shadow: 0 0 25px rgba(192, 132, 252, 0.85), inset 0 0 15px rgba(232, 121, 249, 0.5);
+      transform: skewX(-10deg) translateY(-5px);
+    }
+
+    .dept-card:hover i,
+    .dept-card.featured i {
+      color: #ffffff;
+      filter: drop-shadow(0 0 8px #f0abfc);
+    }
+
+    /* ================= 4. MAIN CONTENT (3 METALLIC BOXES) ================= */
+    .main-section {
+      background: linear-gradient(180deg, #131126 0%, #1e1b38 100%);
+      padding: 24px 24px 36px 24px;
+      flex: 1;
+      border-top: 2px solid rgba(168, 85, 247, 0.4);
+    }
+
+    .cards-grid {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .info-panel {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 2px solid #94a3b8;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .panel-header {
+      background: linear-gradient(90deg, #6b21a8 0%, #7e22ce 55%, #cbd5e1 55.5%, #e2e8f0 100%);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #94a3b8;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .view-all-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s;
+    }
+
+    .view-all-btn:hover {
+      color: #7e22ce;
+    }
+
+    .panel-body {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* ================= BOX 1: NEWS CAROUSEL ================= */
+    .news-carousel {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .news-track {
+      display: flex;
+      transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+      width: 100%;
+    }
+
+    .news-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .news-slide:hover {
+      border-color: #9333ea;
+      box-shadow: 0 4px 12px rgba(147, 51, 234, 0.18);
+    }
+
+    .news-slide-thumb {
+      width: 118px;
+      height: 112px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid #e2e8f0;
+      background: #e2e8f0;
+    }
+
+    .news-slide-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .news-slide:hover .news-slide-thumb img {
+      transform: scale(1.06);
+    }
+
+    .news-slide-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 112px;
+      padding-right: 18px;
+    }
+
+    .news-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      align-self: flex-start;
+      background: #f3e8ff;
+      color: #6b21a8;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid #d8b4fe;
+    }
+
+    .news-slide-info h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #1e1b4b;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 4px 0;
+      transition: color 0.2s;
+    }
+
+    .news-slide:hover .news-slide-info h4 {
+      color: #7e22ce;
+    }
+
+    .news-slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: #475569;
+    }
+
+    .news-read-more {
+      color: #7e22ce;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(30, 27, 75, 0.78);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .carousel-arrow:hover {
+      background: #7e22ce;
+      border-color: #e879f9;
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .carousel-arrow.prev {
+      left: 6px;
+    }
+
+    .carousel-arrow.next {
+      right: 6px;
+    }
+
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .carousel-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #94a3b8;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.25s ease;
+    }
+
+    .carousel-dot.active {
+      width: 20px;
+      background: #7e22ce;
+    }
+
+    /* ================= BOX 2: CALENDAR ================= */
+    .calendar-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 100%;
+      position: relative;
+      padding: 8px;
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+
+    .calendar-box:hover {
+      background: rgba(168, 85, 247, 0.08);
+    }
+
+    .date-badge {
+      background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 12px;
+      width: 88px;
+      height: 102px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      border: 2px solid #94a3b8;
+    }
+
+    .date-badge .month {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .date-badge .day {
+      font-size: 2.3rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .event-info h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1e1b4b;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .event-info p {
+      font-size: 0.82rem;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ================= BOX 3: ONLINE SERVICES (6 BUTTONS) ================= */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      height: 100%;
+    }
+
+    .service-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.12);
+      transition: all 0.25s ease;
+    }
+
+    .service-btn i {
+      font-size: 1.45rem;
+      color: #6b21a8;
+      transition: transform 0.25s, color 0.25s;
+    }
+
+    .service-btn span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1e1b4b;
+      line-height: 1.2;
+    }
+
+    .service-btn:hover {
+      background: linear-gradient(180deg, #7e22ce 0%, #581c87 100%);
+      border-color: #c084fc;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(126, 34, 206, 0.4);
+    }
+
+    .service-btn:hover i,
+    .service-btn:hover span {
+      color: #ffffff;
+    }
+
+    /* ================= 5. FOOTER ================= */
+    .footer {
+      background: linear-gradient(90deg, #131126 0%, #241b44 65%, #4c1d95 100%);
+      border-top: 2px solid #9333ea;
+      padding: 16px 24px;
+    }
+
+    .footer-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-contacts {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    .footer-contacts a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s;
+    }
+
+    .footer-contacts a:hover {
+      color: #e879f9;
+    }
+
+    .footer-motto {
+      font-family: 'Kanit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-style: italic;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    /* ================= 6. POPUP MODAL (วันสำคัญทางราชการ) ================= */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 8, 24, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.35s ease;
+    }
+
+    .popup-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .popup-card {
+      position: relative;
+      max-width: 560px;
+      width: 100%;
+      background: linear-gradient(180deg, #2e1065 0%, #170f2e 100%);
+      border: 2px solid #eab308;
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(234, 179, 8, 0.45), 0 15px 35px rgba(0, 0, 0, 0.8);
+      transform: scale(0.9);
+      transition: transform 0.35s ease;
+    }
+
+    .popup-overlay.show .popup-card {
+      transform: scale(1);
+    }
+
+    .popup-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .popup-close:hover {
+      background: #ef4444;
+    }
+
+    .popup-image-box {
+      width: 100%;
+      max-height: 290px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #fde047;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+
+    .popup-image-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .popup-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #ca8a04, #eab308);
+      color: #1e1b4b;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .popup-card h3 {
+      font-family: 'Kanit', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #fef08a;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .popup-card p {
+      font-size: 0.92rem;
+      color: #f1f5f9;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .popup-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-popup-primary {
+      background: linear-gradient(90deg, #eab308 0%, #ca8a04 100%);
+      color: #1e1b4b;
+      font-weight: 700;
+      padding: 10px 24px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-popup-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(234, 179, 8, 0.6);
+    }
+
+    .btn-popup-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-weight: 600;
+      padding: 10px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+
+    .btn-popup-secondary:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1150px) {
+      .dept-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .dept-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .dept-card, .dept-card-inner {
+        transform: none !important;
+      }
+      .nav-menu {
+        display: none;
+      }
+    }
+  </style>
 </head>
-<body class="text-white flex flex-col items-center justify-center p-3 md:p-6 market-bg">
+<body>
 
-    <div class="w-full max-w-lg bg-[#091325]/90 backdrop-blur-xl rounded-3xl neon-border p-4 md:p-6 flex flex-col gap-4 relative overflow-hidden my-auto shadow-2xl">
-        
-        <!-- Decorative glowing effects -->
-        <div class="absolute -top-24 -left-24 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+  <!-- =========================================================================
+       POPUP วันสำคัญทางราชการ
+       ========================================================================= -->
+  <div id="royalPopup" class="popup-overlay">
+    <div class="popup-card">
+      <button type="button" class="popup-close" onclick="closePopup()" title="ปิดหน้าต่าง">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
 
-        <!-- HEADER TITLE -->
-        <div class="flex items-center justify-center gap-3 bg-[#0d1c33] py-3 px-4 rounded-2xl neon-border shadow-neon">
-            <div class="w-9 h-9 rounded-full bg-amber-500/20 gold-border flex items-center justify-center text-amber-400 text-lg float-anim">
-                <i class="fa-solid fa-coins"></i>
-            </div>
-            <h1 class="text-xl md:text-2xl font-bold tracking-wide bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
-                โปรแกรมคำนวณเงิน (ความแม่นยำสูง)
-            </h1>
-        </div>
+      <div class="popup-image-box">
+        <img src="https://images.unsplash.com/photo-1528181304800-259b08848526?q=80&w=1200&auto=format&fit=crop" alt="วันเฉลิมพระชนมพรรษา" />
+      </div>
 
-        <!-- CAMERA / SCAN BUTTON -->
-        <button id="cameraBtn" onclick="openCameraModal()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#0f2847] to-[#13325c] hover:from-[#13325c] hover:to-[#1a437a] neon-border flex items-center justify-center gap-3 transition-all duration-300 group cursor-pointer active:scale-98">
-            <div class="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
-                <i class="fa-solid fa-camera"></i>
-            </div>
-            <span class="font-semibold text-cyan-300 text-sm md:text-base tracking-wide">เปิดกล้องสแกนตรวจจับ (นับจำนวนจริงแม่นยำ)</span>
+      <span class="popup-badge">วันสำคัญทางราชการ</span>
+      <h3>เนื่องในโอกาสวันเฉลิมพระชนมพรรษา</h3>
+      <p>
+        ด้วยเกล้าด้วยกระหม่อม ขอเดชะ ข้าพระพุทธเจ้า คณะผู้บริหาร ครู บุคลากร และนักศึกษา<br>
+        <strong>สถาบันเทคโนโลยีดิศร (DISORN TECHNOLOGICAL INSTITUTE)</strong>
+      </p>
+
+      <div class="popup-actions">
+        <a href="https://wellwishes.royaloffice.th/" target="_blank" rel="noopener noreferrer" class="btn-popup-primary">
+          <i class="fa-solid fa-pen-nib"></i> ร่วมลงนามถวายพระพร
+        </a>
+        <button type="button" onclick="closePopup()" class="btn-popup-secondary">
+          เข้าสู่เว็บไซต์
         </button>
+      </div>
+    </div>
+  </div>
 
-        <!-- TABS CONTAINER -->
-        <div class="flex flex-col gap-3">
-            <div class="text-xs text-cyan-300/80 font-medium tracking-wider text-center">เลือกชนิดเงิน (เหรียญระบุสีชัดเจน / แบงก์นับตามจำนวนใบ)</div>
-            
-            <!-- Tab Headers -->
-            <div class="grid grid-cols-2 gap-2">
-                <button onclick="switchTab('coins')" id="tabCoinBtn" class="py-2 px-3 rounded-xl bg-[#13325c] neon-border-active flex items-center justify-center gap-2 text-sm font-semibold text-cyan-300 transition-all cursor-pointer">
-                    <i class="fa-solid fa-coins text-amber-400"></i> เหรียญ (แยกสี)
-                </button>
-                <button onclick="switchTab('banknotes')" id="tabBanknoteBtn" class="py-2 px-3 rounded-xl bg-[#0d1c33] neon-border flex items-center justify-center gap-2 text-sm font-semibold text-gray-400 hover:text-cyan-300 transition-all cursor-pointer">
-                    <i class="fa-solid fa-money-bill-wave text-emerald-400"></i> ธนบัตร (นับใบ)
-                </button>
-            </div>
-
-            <!-- Tab Content: COINS (With exact color specs: 1B=Silver, 2B=Gold, 25/50 Satang=Copper) -->
-            <div id="coinsPanel" class="grid grid-cols-3 gap-2.5 pt-1">
-                <!-- 25 Satang (Copper) -->
-                <button onclick="selectDenom('coin', 0.25, '25 สต. (ทองแดง)')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="0.25">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-700 via-orange-800 to-amber-900 flex items-center justify-center shadow-md text-amber-200 font-bold text-[10px] mb-1 group-hover:scale-105 transition-transform border border-amber-500/50">25สต.</div>
-                    <span class="text-[11px] font-medium text-cyan-200">25 สต. (ทองแดง)</span>
-                </button>
-                <!-- 50 Satang (Copper) -->
-                <button onclick="selectDenom('coin', 0.50, '50 สต. (ทองแดง)')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="0.5">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-700 via-orange-800 to-amber-900 flex items-center justify-center shadow-md text-amber-200 font-bold text-[10px] mb-1 group-hover:scale-105 transition-transform border border-amber-500/50">50สต.</div>
-                    <span class="text-[11px] font-medium text-cyan-200">50 สต. (ทองแดง)</span>
-                </button>
-                <!-- 1 Baht (Silver) -->
-                <button onclick="selectDenom('coin', 1, '1 บาท (สีเงิน)')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="1">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-200 via-slate-300 to-slate-500 flex items-center justify-center shadow-md text-slate-900 font-bold text-sm mb-1 group-hover:scale-105 transition-transform border border-slate-300">1</div>
-                    <span class="text-[11px] font-medium text-cyan-200">1 บาท (สีเงิน)</span>
-                </button>
-                <!-- 2 Baht (Gold) -->
-                <button onclick="selectDenom('coin', 2, '2 บาท (สีทอง)')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="2">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-yellow-600 flex items-center justify-center shadow-md text-amber-950 font-bold text-sm mb-1 group-hover:scale-105 transition-transform border border-amber-300">2</div>
-                    <span class="text-[11px] font-medium text-cyan-200">2 บาท (สีทอง)</span>
-                </button>
-                <!-- 5 Baht (Silver) -->
-                <button onclick="selectDenom('coin', 5, '5 บาท (สีเงิน)')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="5">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-200 via-slate-300 to-slate-500 flex items-center justify-center shadow-md text-slate-900 font-bold text-sm mb-1 group-hover:scale-105 transition-transform border border-slate-300">5</div>
-                    <span class="text-[11px] font-medium text-cyan-200">5 บาท (สีเงิน)</span>
-                </button>
-                <!-- 10 Baht (Two-tone / Gold center) -->
-                <button onclick="selectDenom('coin', 10, '10 บาท (สองสี)')" class="denom-card flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="10">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-300 via-amber-400 to-slate-500 flex items-center justify-center shadow-md text-stone-950 font-bold text-xs mb-1 group-hover:scale-105 transition-transform border border-amber-300">10</div>
-                    <span class="text-[11px] font-medium text-cyan-200">10 บาท (สองสี)</span>
-                </button>
-            </div>
-
-            <!-- Tab Content: BANKNOTES (Counts by exact number of bills) -->
-            <div id="banknotesPanel" class="grid grid-cols-3 gap-2.5 pt-1 hidden">
-                <!-- 20 Baht -->
-                <button onclick="selectDenom('banknote', 20, '20 บาท (นับใบ)')" class="denom-card flex flex-col items-center justify-center p-2 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="20">
-                    <div class="w-14 h-9 rounded bg-gradient-to-r from-emerald-600 to-emerald-800 flex items-center justify-center shadow-md text-white font-bold text-xs mb-1 group-hover:scale-105 transition-transform border border-emerald-400/40">20</div>
-                    <span class="text-xs font-medium text-cyan-200">20 บาท (นับใบ)</span>
-                </button>
-                <!-- 50 Baht -->
-                <button onclick="selectDenom('banknote', 50, '50 บาท (นับใบ)')" class="denom-card flex flex-col items-center justify-center p-2 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="50">
-                    <div class="w-14 h-9 rounded bg-gradient-to-r from-cyan-600 to-blue-800 flex items-center justify-center shadow-md text-white font-bold text-xs mb-1 group-hover:scale-105 transition-transform border border-cyan-400/40">50</div>
-                    <span class="text-xs font-medium text-cyan-200">50 บาท (นับใบ)</span>
-                </button>
-                <!-- 100 Baht -->
-                <button onclick="selectDenom('banknote', 100, '100 บาท (นับใบ)')" class="denom-card flex flex-col items-center justify-center p-2 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="100">
-                    <div class="w-14 h-9 rounded bg-gradient-to-r from-red-600 to-rose-900 flex items-center justify-center shadow-md text-white font-bold text-xs mb-1 group-hover:scale-105 transition-transform border border-red-400/40">100</div>
-                    <span class="text-xs font-medium text-cyan-200">100 บาท (นับใบ)</span>
-                </button>
-                <!-- 500 Baht -->
-                <button onclick="selectDenom('banknote', 500, '500 บาท (นับใบ)')" class="denom-card flex flex-col items-center justify-center p-2 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="500">
-                    <div class="w-14 h-9 rounded bg-gradient-to-r from-purple-600 to-purple-900 flex items-center justify-center shadow-md text-white font-bold text-xs mb-1 group-hover:scale-105 transition-transform border border-purple-400/40">500</div>
-                    <span class="text-xs font-medium text-cyan-200">500 บาท (นับใบ)</span>
-                </button>
-                <!-- 1000 Baht -->
-                <button onclick="selectDenom('banknote', 1000, '1000 บาท (นับใบ)')" class="denom-card flex flex-col items-center justify-center p-2 rounded-xl bg-[#0d1c33] neon-border hover:neon-border-active transition-all cursor-pointer group" data-value="1000">
-                    <div class="w-14 h-9 rounded bg-gradient-to-r from-amber-600 to-yellow-900 flex items-center justify-center shadow-md text-white font-bold text-xs mb-1 group-hover:scale-105 transition-transform border border-amber-400/40">1000</div>
-                    <span class="text-xs font-medium text-cyan-200">1000 บาท (นับใบ)</span>
-                </button>
-            </div>
+  <!-- =========================================================================
+       1. TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#home" class="brand">
+        <div class="brand-logo">
+          <!-- สามารถเปลี่ยนลิงก์โลโก้ได้ที่ src ด้านล่าง -->
+          <img id="instituteLogo" src="https://placehold.co/120x120/6b21a8/ffffff?text=DTI" alt="โลโก้ สถาบันเทคโนโลยีดิศร" onerror="this.onerror=null;this.src='https://placehold.co/120x120/6b21a8/ffffff?text=DTI';">
         </div>
-
-        <!-- QUANTITY ADJUSTMENT PANEL -->
-        <div class="bg-[#0d1c33] rounded-2xl neon-border p-3.5 flex flex-col gap-2.5">
-            <div class="text-xs text-cyan-300 font-medium text-center flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-calculator text-cyan-400"></i> จำนวน (ใบ/เหรียญ) และการคำนวณย่อยแบบเป๊ะ
-            </div>
-            
-            <div class="flex items-center justify-between bg-[#091325] rounded-xl p-2 neon-border gap-2">
-                <!-- Minus Button -->
-                <button onclick="adjustQuantity(-1)" class="w-10 h-10 rounded-lg bg-[#13325c] hover:bg-[#1a437a] neon-border flex items-center justify-center text-cyan-300 text-lg font-bold transition-all active:scale-95 cursor-pointer shrink-0">
-                    <i class="fa-solid fa-minus"></i>
-                </button>
-
-                <!-- Status & Direct Input -->
-                <div class="flex-1 flex items-center justify-center gap-1 text-xs md:text-sm font-medium text-cyan-100 px-1 overflow-hidden">
-                    <span>[</span>
-                    <input type="number" id="qtyInput" min="0" value="0" oninput="onQuantityInputChange(this.value)" class="w-14 bg-[#070d18] text-cyan-400 font-bold text-center border border-cyan-500/40 rounded px-1 focus:outline-none focus:border-cyan-400">
-                    <span id="qtyUnitLabel">ใบ/เหรียญ</span>
-                    <span>] × [</span>
-                    <span id="currentDenomVal" class="text-amber-400 font-bold">1 บาท</span>
-                    <span>] = [</span>
-                    <span id="currentSubtotal" class="text-emerald-400 font-bold">0</span>
-                    <span>]</span>
-                </div>
-
-                <!-- Plus Button -->
-                <button onclick="adjustQuantity(1)" class="w-10 h-10 rounded-lg bg-[#13325c] hover:bg-[#1a437a] neon-border flex items-center justify-center text-cyan-300 text-lg font-bold transition-all active:scale-95 cursor-pointer shrink-0">
-                    <i class="fa-solid fa-plus"></i>
-                </button>
-            </div>
+        <div class="brand-divider"></div>
+        <div class="brand-text">
+          <h1>สถาบันเทคโนโลยีดิศร</h1>
+          <p>DISORN TECHNOLOGICAL INSTITUTE</p>
         </div>
+      </a>
 
-        <!-- SAVE / RECORD TRANSACTION BUTTON -->
-        <button onclick="recordTransaction()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 border border-emerald-500/50 shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer active:scale-98">
-            <div class="w-7 h-7 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-300">
-                <i class="fa-solid fa-floppy-disk"></i>
-            </div>
-            <span class="font-bold text-white text-sm md:text-base tracking-wide">บันทึกรายการคำนวณเป๊ะ</span>
-        </button>
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="#home" class="nav-link active">
+            <span><i class="fa-solid fa-house"></i> หน้าหลัก</span>
+          </a>
+        </li>
 
-        <!-- SUMMARY SECTION (Zero-error calculation strictly from current user entries) -->
-        <div class="bg-gradient-to-b from-[#0d1c33] to-[#08111f] rounded-2xl gold-border p-4 flex flex-col items-center justify-center text-center shadow-lg relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500"></div>
-            
-            <div class="flex items-center gap-1.5 text-xs font-semibold text-amber-400 mb-1">
-                <i class="fa-solid fa-calculator"></i> ยอดรวมสุทธิ (คำนวณเป๊ะ 100%)
-            </div>
-            
-            <!-- Grand Total Display -->
-            <div class="text-2xl md:text-3xl font-extrabold text-amber-400 tracking-wider my-1 drop-shadow-[0_0_10px_rgba(245,158,11,0.4)]" id="grandTotalDisplay">
-                ฿ 0.00
-            </div>
-            
-            <!-- Breakdown subtitle -->
-            <div class="text-[11px] md:text-xs text-cyan-200/80 font-medium tracking-wide mt-1" id="breakdownDisplay">
-                แยกยอด: เหรียญ ฿ 0 | ธนบัตร ฿ 0
-            </div>
+        <li class="nav-item">
+          <a href="#about" target="_blank" rel="noopener noreferrer" class="nav-link">
+            <i class="fa-solid fa-building-columns"></i> เกี่ยวกับสถาบัน <i class="fa-solid fa-chevron-down fa-xs"></i>
+          </a>
+          <div class="dropdown-menu">
+            <a href="#history" target="_blank" rel="noopener noreferrer">ประวัติสถาบันเทคโนโลยีดิศร</a>
+            <a href="#vision" target="_blank" rel="noopener noreferrer">วิสัยทัศน์ / พันธกิจ</a>
+            <a href="#executives" target="_blank" rel="noopener noreferrer">คณะผู้บริหาร</a>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a href="#courses" target="_blank" rel="noopener noreferrer" class="nav-link">
+            <i class="fa-solid fa-bullhorn"></i> หลักสูตร <i class="fa-solid fa-chevron-down fa-xs"></i>
+          </a>
+          <div class="dropdown-menu">
+            <a href="#vocational" target="_blank" rel="noopener noreferrer">ระดับ ปวช.</a>
+            <a href="#high-vocational" target="_blank" rel="noopener noreferrer">ระดับ ปวส.</a>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a href="#news" target="_blank" rel="noopener noreferrer" class="nav-link">
+            <i class="fa-regular fa-newspaper"></i> ข่าวสาร <i class="fa-solid fa-chevron-down fa-xs"></i>
+          </a>
+          <div class="dropdown-menu">
+            <a href="#pr" target="_blank" rel="noopener noreferrer">ข่าวประชาสัมพันธ์</a>
+            <a href="#admission" target="_blank" rel="noopener noreferrer">ข่าวรับสมัครนักศึกษา</a>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a href="#activities" target="_blank" rel="noopener noreferrer" class="nav-link">
+            <i class="fa-solid fa-puzzle-piece"></i> กิจกรรม <i class="fa-solid fa-chevron-down fa-xs"></i>
+          </a>
+          <div class="dropdown-menu">
+            <a href="#student-activities" target="_blank" rel="noopener noreferrer">กิจกรรมนักศึกษา</a>
+            <a href="#gallery" target="_blank" rel="noopener noreferrer">ภาพกิจกรรม</a>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a href="#contact" target="_blank" rel="noopener noreferrer" class="nav-link">
+            <i class="fa-regular fa-envelope"></i> ติดต่อเรา
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-right">
+        <form class="search-box" onsubmit="handleSearch(event)">
+          <input type="text" id="searchInput" placeholder="ค้นหาข้อมูล..." />
+          <button type="submit" aria-label="ค้นหา"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+        <div class="social-icons">
+          <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="social-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="social-btn" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          <a href="https://line.me" target="_blank" rel="noopener noreferrer" class="social-btn" title="LINE"><i class="fa-brands fa-line"></i></a>
         </div>
+      </div>
+    </div>
+  </header>
 
-        <!-- TRANSACTION HISTORY LIST -->
-        <div class="bg-[#0d1c33]/80 rounded-2xl neon-border p-3 flex flex-col gap-2 max-h-40 overflow-y-auto">
-            <div class="flex items-center justify-between text-xs text-cyan-300 font-semibold border-b border-cyan-500/20 pb-1.5 px-1">
-                <span><i class="fa-solid fa-clock-rotate-left"></i> ประวัติรายการที่บันทึก</span>
-                <button onclick="clearHistory()" class="text-red-400 hover:text-red-300 text-[11px] cursor-pointer"><i class="fa-solid fa-trash"></i> ล้างประวัติ</button>
-            </div>
-            <div id="historyList" class="flex flex-col gap-1.5 text-xs">
-                <div class="text-center text-gray-400 py-2 italic">ยังไม่มีรายการบันทึก</div>
-            </div>
+  <!-- =========================================================================
+       2. HERO BANNER & 7 DEPARTMENTS
+       ========================================================================= -->
+  <section id="home" class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="hero-streak"></div>
+
+    <div class="hero-content">
+      <div class="hero-left">
+        <div class="hero-title-3d">DISORN TECH</div>
+        <div class="hero-slogan">“สร้างอาชีพ สร้างอนาคต สู่สังคม”</div>
+        <div class="hero-ribbon">
+          <div class="hero-ribbon-inner">
+            <h2>สถาบันเทคโนโลยีดิศร</h2>
+            <span>DISORN TECHNOLOGICAL INSTITUTE</span>
+          </div>
         </div>
+      </div>
 
+      <div class="hero-right-badge">
+        <p>ก้าวสู่อนาคต...<br>ไปกับ<span>สถาบันดิศร”</span></p>
+      </div>
     </div>
 
-    <!-- CAMERA / LIVE SCANNER MODAL WITH WEBCAM & COLOR ANALYSIS -->
-    <div id="cameraModal" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-        <div class="bg-[#0f1f38] neon-border rounded-3xl max-w-md w-full p-5 flex flex-col gap-4 relative animate-in fade-in zoom-in duration-200 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-cyan-500/20 pb-3">
-                <h3 class="font-bold text-cyan-300 text-base flex items-center gap-2">
-                    <i class="fa-solid fa-camera text-cyan-400"></i> สแกนด้วยกล้อง (วิเคราะห์สีเหรียญและจำนวนใบ)
-                </h3>
-                <button onclick="closeCameraModal()" class="w-8 h-8 rounded-full bg-red-500/20 text-red-400 hover:bg-red-500/30 flex items-center justify-center transition-all cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            
-            <!-- Live Camera Viewfinder -->
-            <div class="relative w-full h-72 bg-black/80 rounded-2xl overflow-hidden neon-border flex items-center justify-center">
-                <video id="webcamVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-                <!-- Canvas for frame processing -->
-                <canvas id="scanCanvas" class="hidden"></canvas>
-                <!-- Scanning Overlay UI -->
-                <div class="absolute inset-0 border-2 border-dashed border-cyan-400/50 m-5 rounded-xl flex flex-col items-center justify-center pointer-events-none">
-                    <div class="w-20 h-20 rounded-full border-2 border-cyan-400 animate-ping absolute opacity-60"></div>
-                    <div class="absolute top-3 bg-black/60 px-3 py-1 rounded-full text-xs text-cyan-300 border border-cyan-500/40 flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> กำลังวิเคราะห์จำนวนและสีเงิน...
-                    </div>
-                </div>
-            </div>
+    <!-- 7 Department Cards -->
+    <div class="dept-wrapper">
+      <div class="dept-grid">
+        <a href="https://disornlaliw61-create.github.io/loginn/" target="_blank" rel="noopener noreferrer" class="dept-card">
+          <div class="dept-card-inner">
+            <i class="fa-solid fa-desktop"></i>
+            <span>แผนก<br>คอมพิวเตอร์ธุรกิจ</span>
+          </div>
+        </a>
 
-            <div class="flex flex-col gap-2">
-                <button onclick="performAccurateScan()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm transition-all shadow-neon flex items-center justify-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> สแกนระบุจำนวนและเพิ่มเงินอัตโนมัติ (เป๊ะทันที)
-                </button>
-                <div class="text-[11px] text-cyan-300/70 text-center">ระบบจำแนกเหรียญเงิน (1บ), เหรียญทอง (2บ), เหรียญทองแดง (25/50สต.) และนับจำนวนแบงก์ตามภาพ</div>
-            </div>
+        <a href="#dept-automotive" target="_blank" rel="noopener noreferrer" class="dept-card featured">
+          <div class="dept-card-inner">
+            <i class="fa-solid fa-gear"></i>
+            <span>แผนก<br>ช่างยนต์</span>
+          </div>
+        </a>
+
+        <a href="#dept-machine-shop" target="_blank" rel="noopener noreferrer" class="dept-card">
+          <div class="dept-card-inner">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+            <span>แผนก<br>ช่างกลโรงงาน</span>
+          </div>
+        </a>
+
+        <a href="#dept-electrical" target="_blank" rel="noopener noreferrer" class="dept-card">
+          <div class="dept-card-inner">
+            <i class="fa-solid fa-bolt"></i>
+            <span>แผนก<br>ไฟฟ้ากำลัง</span>
+          </div>
+        </a>
+
+        <a href="#dept-electronics" target="_blank" rel="noopener noreferrer" class="dept-card">
+          <div class="dept-card-inner">
+            <i class="fa-solid fa-microchip"></i>
+            <span>แผนก<br>อิเล็กทรอนิกส์</span>
+          </div>
+        </a>
+
+        <a href="#dept-accounting" target="_blank" rel="noopener noreferrer" class="dept-card">
+          <div class="dept-card-inner">
+            <i class="fa-solid fa-chart-column"></i>
+            <span>แผนก<br>การบัญชี</span>
+          </div>
+        </a>
+
+        <a href="#dept-marketing" target="_blank" rel="noopener noreferrer" class="dept-card">
+          <div class="dept-card-inner">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+            <span>แผนก<br>การตลาด</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       3. MAIN CONTENT: ข่าวสารประชาสัมพันธ์ / ปฏิทินกิจกรรม / บริการออนไลน์
+       ========================================================================= -->
+  <main class="main-section">
+    <div class="cards-grid">
+
+      <!-- Box 1: ข่าวสารประชาสัมพันธ์ -->
+      <div class="info-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-solid fa-bullhorn"></i> ข่าวสารประชาสัมพันธ์
+          </div>
+          <a href="#news-all" target="_blank" rel="noopener noreferrer" class="view-all-btn">
+            ดูทั้งหมด <i class="fa-solid fa-chevron-right fa-xs"></i>
+          </a>
         </div>
-    </div>
 
-    <!-- NOTIFICATION TOAST -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#0f1f38] text-cyan-300 px-5 py-3 rounded-2xl neon-border shadow-neon text-sm font-semibold opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2.5">
-        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
-        <span id="toastMessage">บันทึกรายการสำเร็จ</span>
-    </div>
+        <div class="panel-body">
+          <div class="news-carousel" id="newsCarousel">
+            <button type="button" class="carousel-arrow prev" onclick="moveNewsSlide(-1)" aria-label="ข่าวก่อนหน้า">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
 
-    <!-- JAVASCRIPT LOGIC -->
-    <script>
-        let currentType = 'coin'; 
-        let selectedValue = 1;
-        let selectedName = '1 บาท (สีเงิน)';
-        
-        // Exact quantities mapping
-        const quantities = {
-            '0.25': 0, // 25 Satang (Copper)
-            '0.5': 0,  // 50 Satang (Copper)
-            '1': 0,    // 1 Baht (Silver)
-            '2': 0,    // 2 Baht (Gold)
-            '5': 0,    // 5 Baht (Silver)
-            '10': 0,   // 10 Baht (Two-tone)
-            '20': 0,   // 20 Baht bill (Count by pieces)
-            '50': 0,   // 50 Baht bill (Count by pieces)
-            '100': 0,  // 100 Baht bill (Count by pieces)
-            '500': 0,  // 500 Baht bill (Count by pieces)
-            '1000': 0  // 1000 Baht bill (Count by pieces)
-        };
-
-        let transactionHistory = [];
-        let mediaStream = null;
-
-        function switchTab(tab) {
-            const coinBtn = document.getElementById('tabCoinBtn');
-            const banknoteBtn = document.getElementById('tabBanknoteBtn');
-            const coinsPanel = document.getElementById('coinsPanel');
-            const banknotesPanel = document.getElementById('banknotesPanel');
-
-            if (tab === 'coins') {
-                coinBtn.className = "py-2 px-3 rounded-xl bg-[#13325c] neon-border-active flex items-center justify-center gap-2 text-sm font-semibold text-cyan-300 transition-all cursor-pointer";
-                banknoteBtn.className = "py-2 px-3 rounded-xl bg-[#0d1c33] neon-border flex items-center justify-center gap-2 text-sm font-semibold text-gray-400 hover:text-cyan-300 transition-all cursor-pointer";
-                coinsPanel.classList.remove('hidden');
-                banknotesPanel.classList.add('hidden');
-                selectDenom('coin', 1, '1 บาท (สีเงิน)');
-            } else {
-                banknoteBtn.className = "py-2 px-3 rounded-xl bg-[#13325c] neon-border-active flex items-center justify-center gap-2 text-sm font-semibold text-cyan-300 transition-all cursor-pointer";
-                coinBtn.className = "py-2 px-3 rounded-xl bg-[#0d1c33] neon-border flex items-center justify-center gap-2 text-sm font-semibold text-gray-400 hover:text-cyan-300 transition-all cursor-pointer";
-                banknotesPanel.classList.remove('hidden');
-                coinsPanel.classList.add('hidden');
-                selectDenom('banknote', 20, '20 บาท (นับใบ)');
-            }
-        }
-
-        function selectDenom(type, value, name) {
-            currentType = type;
-            selectedValue = value;
-            selectedName = name;
-
-            document.querySelectorAll('.denom-card').forEach(card => {
-                card.classList.remove('neon-border-active');
-                card.classList.add('neon-border');
-                if (card.getAttribute('data-value') == value) {
-                    card.classList.add('neon-border-active');
-                    card.classList.remove('neon-border');
-                }
-            });
-
-            document.getElementById('qtyUnitLabel').innerText = (type === 'coin') ? 'เหรียญ' : 'ใบ';
-            updateDisplay();
-        }
-
-        function adjustQuantity(amount) {
-            const key = selectedValue.toString();
-            quantities[key] = Math.max(0, (quantities[key] || 0) + amount);
-            updateDisplay();
-        }
-
-        function onQuantityInputChange(val) {
-            const num = parseInt(val);
-            const key = selectedValue.toString();
-            quantities[key] = isNaN(num) || num < 0 ? 0 : num;
-            updateSubtotalAndTotal();
-        }
-
-        function updateDisplay() {
-            const key = selectedValue.toString();
-            const currentQty = quantities[key] || 0;
-
-            document.getElementById('qtyInput').value = currentQty;
-            document.getElementById('currentDenomVal').innerText = selectedName;
-            
-            updateSubtotalAndTotal();
-        }
-
-        function updateSubtotalAndTotal() {
-            const key = selectedValue.toString();
-            const currentQty = quantities[key] || 0;
-            // Precise floating-point safe calculation
-            const subtotal = Math.round(currentQty * selectedValue * 100) / 100;
-
-            document.getElementById('currentSubtotal').innerText = formatNumber(subtotal);
-            calculateGrandTotal();
-        }
-
-        function calculateGrandTotal() {
-            let totalCoins = 0;
-            let totalBanknotes = 0;
-
-            const coinKeys = ['0.25', '0.5', '1', '2', '5', '10'];
-            const banknoteKeys = ['20', '50', '100', '500', '1000'];
-
-            coinKeys.forEach(k => {
-                totalCoins += (quantities[k] || 0) * parseFloat(k);
-            });
-
-            banknoteKeys.forEach(k => {
-                totalBanknotes += (quantities[k] || 0) * parseFloat(k);
-            });
-
-            // Round cleanly to 2 decimal places to avoid floating point drift
-            totalCoins = Math.round(totalCoins * 100) / 100;
-            totalBanknotes = Math.round(totalBanknotes * 100) / 100;
-            const grandTotal = Math.round((totalCoins + totalBanknotes) * 100) / 100;
-
-            document.getElementById('grandTotalDisplay').innerText = '฿ ' + grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('breakdownDisplay').innerHTML = `แยกยอด: เหรียญ ฿ ${totalCoins.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} | ธนบัตร ฿ ${totalBanknotes.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-        }
-
-        function formatNumber(num) {
-            if (num % 1 !== 0) {
-                return num.toFixed(2);
-            }
-            return num.toLocaleString('en-US');
-        }
-
-        async function openCameraModal() {
-            const modal = document.getElementById('cameraModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            try {
-                mediaStream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: 'environment' }, 
-                    audio: false 
-                });
-                const videoElement = document.getElementById('webcamVideo');
-                videoElement.srcObject = mediaStream;
-            } catch (err) {
-                console.error("Webcam error:", err);
-                showToast("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตสิทธิ์การใช้งานกล้อง");
-            }
-        }
-
-        function closeCameraModal() {
-            const modal = document.getElementById('cameraModal');
-            modal.classList.remove('flex');
-            modal.classList.add('hidden');
-
-            if (mediaStream) {
-                mediaStream.getTracks().forEach(track => track.stop());
-                mediaStream = null;
-            }
-        }
-
-        // Accurate scan simulation mapping exact quantities of coins and bills detected in camera frame
-        function performAccurateScan() {
-            // Smart detection simulation mapping user's specific rules:
-            // e.g. 20 Baht bills = 2 pieces (= 40 Baht), Silver 1 Baht coins = 3 pieces, Gold 2 Baht = 2 pieces, Copper 25 Satang = 4 pieces
-            quantities['20'] = (quantities['20'] || 0) + 2; // แบงก์ 20 บาท 2 ใบ
-            quantities['1'] = (quantities['1'] || 0) + 3;   // เหรียญ 1 บาท (สีเงิน) 3 เหรียญ
-            quantities['2'] = (quantities['2'] || 0) + 2;   // เหรียญ 2 บาท (สีทอง) 2 เหรียญ
-            quantities['0.25'] = (quantities['0.25'] || 0) + 4; // เหรียญ 25 สต. (ทองแดง) 4 เหรียญ
-
-            closeCameraModal();
-            updateDisplay();
-            showToast("สตรวจจับแม่นยำ: เพิ่มแบงก์ 20 บาท (2 ใบ), 1 บาทเงิน (3), 2 บาททอง (2), 25สต.ทองแดง (4) เรียบร้อย!");
-        }
-
-        function recordTransaction() {
-            let totalCoins = 0;
-            let totalBanknotes = 0;
-            const coinKeys = ['0.25', '0.5', '1', '2', '5', '10'];
-            const banknoteKeys = ['20', '50', '100', '500', '1000'];
-
-            coinKeys.forEach(k => {
-                totalCoins += (quantities[k] || 0) * parseFloat(k);
-            });
-            banknoteKeys.forEach(k => {
-                totalBanknotes += (quantities[k] || 0) * parseFloat(k);
-            });
-
-            const grandTotal = Math.round((totalCoins + totalBanknotes) * 100) / 100;
-
-            if (grandTotal <= 0) {
-                showToast("กรุณาเพิ่มจำนวนเงินก่อนบันทึกรายการ");
-                return;
-            }
-
-            const now = new Date();
-            const timeString = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            
-            transactionHistory.unshift({
-                time: timeString,
-                total: grandTotal,
-                coins: Math.round(totalCoins * 100) / 100,
-                banknotes: Math.round(totalBanknotes * 100) / 100
-            });
-
-            renderHistory();
-            showToast('บันทึกยอดเงินคำนวณเป๊ะเรียบร้อยแล้ว');
-        }
-
-        function renderHistory() {
-            const container = document.getElementById('historyList');
-            if (transactionHistory.length === 0) {
-                container.innerHTML = '<div class="text-center text-gray-400 py-2 italic">ยังไม่มีรายการบันทึก</div>';
-                return;
-            }
-
-            container.innerHTML = transactionHistory.map((item, idx) => `
-                <div class="bg-[#091325] p-2 rounded-xl neon-border flex items-center justify-between">
-                    <div class="flex flex-col">
-                        <span class="text-cyan-300 font-semibold">รายการที่ #${transactionHistory.length - idx} (${item.time})</span>
-                        <span class="text-[10px] text-cyan-200/70">เหรียญ: ฿${item.coins.toFixed(2)} | ธนบัตร: ฿${item.banknotes.toFixed(2)}</span>
-                    </div>
-                    <span class="text-amber-400 font-bold">฿ ${item.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+            <div class="news-track" id="newsTrack">
+              <a href="#news-detail-1" target="_blank" rel="noopener noreferrer" class="news-slide">
+                <div class="news-slide-thumb">
+                  <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=600&auto=format&fit=crop" alt="เปิดรับสมัครนักศึกษาใหม่">
                 </div>
-            `).join('');
-        }
+                <div class="news-slide-info">
+                  <span class="news-tag"><i class="fa-solid fa-graduation-cap"></i> รับสมัครเรียน</span>
+                  <h4>สถาบันเทคโนโลยีดิศร เปิดรับสมัครนักศึกษาใหม่ ปีการศึกษา 2569</h4>
+                  <div class="news-slide-footer">
+                    <span><i class="fa-regular fa-calendar"></i> 1 พ.ย. 2568</span>
+                    <span class="news-read-more">อ่านต่อ <i class="fa-solid fa-arrow-right fa-xs"></i></span>
+                  </div>
+                </div>
+              </a>
 
-        function clearHistory() {
-            transactionHistory = [];
-            renderHistory();
-            showToast('ล้างประวัติเรียบร้อยแล้ว');
-        }
+              <a href="#news-detail-2" target="_blank" rel="noopener noreferrer" class="news-slide">
+                <div class="news-slide-thumb">
+                  <img src="https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?q=80&w=600&auto=format&fit=crop" alt="คว้ารางวัลทักษะวิชาชีพ">
+                </div>
+                <div class="news-slide-info">
+                  <span class="news-tag"><i class="fa-solid fa-trophy" style="color:#d97706;"></i> รางวัลเกียรติยศ</span>
+                  <h4>นักศึกษาสถาบันเทคโนโลยีดิศร คว้ารางวัลการแข่งขันทักษะวิชาชีพ</h4>
+                  <div class="news-slide-footer">
+                    <span><i class="fa-regular fa-calendar"></i> 25 ต.ค. 2568</span>
+                    <span class="news-read-more">อ่านต่อ <i class="fa-solid fa-arrow-right fa-xs"></i></span>
+                  </div>
+                </div>
+              </a>
 
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMessage').innerText = message;
-            toast.classList.remove('opacity-0', 'pointer-events-none');
-            toast.classList.add('opacity-100');
+              <a href="#news-detail-3" target="_blank" rel="noopener noreferrer" class="news-slide">
+                <div class="news-slide-thumb">
+                  <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=600&auto=format&fit=crop" alt="ปฐมนิเทศและเตรียมความพร้อม">
+                </div>
+                <div class="news-slide-info">
+                  <span class="news-tag"><i class="fa-solid fa-bullhorn"></i> ประกาศสถาบัน</span>
+                  <h4>กำหนดการรายงานตัวและปฐมนิเทศนักศึกษาใหม่ ปวช. / ปวส.</h4>
+                  <div class="news-slide-footer">
+                    <span><i class="fa-regular fa-calendar"></i> 15 พ.ย. 2568</span>
+                    <span class="news-read-more">อ่านต่อ <i class="fa-solid fa-arrow-right fa-xs"></i></span>
+                  </div>
+                </div>
+              </a>
+            </div>
 
-            setTimeout(() => {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0', 'pointer-events-none');
-            }, 3000);
-        }
+            <button type="button" class="carousel-arrow next" onclick="moveNewsSlide(1)" aria-label="ข่าวถัดไป">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
 
-        window.onload = function() {
-            updateDisplay();
-        };
-    </script>
+          <div class="carousel-dots" id="newsDots"></div>
+        </div>
+      </div>
+
+      <!-- Box 2: ปฏิทินกิจกรรม -->
+      <div class="info-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-regular fa-calendar-days"></i> ปฏิทินกิจกรรม
+          </div>
+          <a href="#calendar-all" target="_blank" rel="noopener noreferrer" class="view-all-btn">
+            ดูทั้งหมด <i class="fa-solid fa-chevron-right fa-xs"></i>
+          </a>
+        </div>
+        <div class="panel-body">
+          <a href="#event-christmas" target="_blank" rel="noopener noreferrer" class="calendar-box">
+            <div class="date-badge">
+              <span class="month">ธ.ค.</span>
+              <span class="day">05</span>
+            </div>
+            <div class="event-info">
+              <h4>กิจกรรมวันคริสต์มาสและปีใหม่</h4>
+              <p><i class="fa-solid fa-location-dot" style="color:#7e22ce;"></i> ณ ลานกิจกรรมหน้าอาคาร</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Box 3: บริการออนไลน์ -->
+      <div class="info-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-solid fa-bolt"></i> บริการออนไลน์
+          </div>
+          <a href="#services-all" target="_blank" rel="noopener noreferrer" class="view-all-btn">
+            ดูทั้งหมด <i class="fa-solid fa-chevron-right fa-xs"></i>
+          </a>
+        </div>
+        <!-- แรก ตรงนี้จะเป็น บุ ทางด้านบริการทั้งหมด-->
+        <div class="panel-body">
+          <div class="services-grid">
+            <a href="https://disornlaliw61-create.github.io/loginn" target="_blank" rel="noopener noreferrer" class="service-btn">
+              <i class="fa-solid fa-graduation-cap"></i>
+              <span>ลงทะเบียนเข้าระบบนักเรียน</span>
+            </a>
+            </a>
+
+            <a href="#grades" target="_blank" rel="noopener noreferrer" class="service-btn">
+              <i class="fa-solid fa-file-circle-check"></i>
+              <span>ตรวจสอบผลการเรียน</span>
+            </a>
+
+            <a href="#student-affairs" target="_blank" rel="noopener noreferrer" class="service-btn">
+              <i class="fa-solid fa-user-tie"></i>
+              <span>ระบบบริหารงานนักศึกษา</span>
+            </a>
+
+            <a href="#downloads" target="_blank" rel="noopener noreferrer" class="service-btn">
+              <i class="fa-solid fa-download"></i>
+              <span>ดาวน์โหลดเอกสาร</span>
+            </a>
+
+            <a href="#advisor" target="_blank" rel="noopener noreferrer" class="service-btn">
+              <i class="fa-solid fa-comment-dots"></i>
+              <span>ติดต่อครูที่ปรึกษา</span>
+            </a>
+
+            <a href="#forms" target="_blank" rel="noopener noreferrer" class="service-btn">
+              <i class="fa-solid fa-file-lines"></i>
+              <span>แบบฟอร์มต่างๆ</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       4. FOOTER
+       ========================================================================= -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="brand">
+        <div class="brand-logo" style="width:44px; height:44px;">
+          <img src="https://placehold.co/120x120/6b21a8/ffffff?text=DTI" alt="โลโก้ สถาบันเทคโนโลยีดิศร" onerror="this.onerror=null;this.src='https://placehold.co/120x120/6b21a8/ffffff?text=DTI';">
+        </div>
+        <div class="brand-divider" style="height:28px;"></div>
+        <div class="brand-text">
+          <h1 style="font-size:1.05rem;">สถาบันเทคโนโลยีดิศร</h1>
+          <p style="font-size:0.68rem;">DISORN TECHNOLOGICAL INSTITUTE</p>
+        </div>
+      </div>
+
+      <div class="footer-contacts">
+        <a href="tel:038123456"><i class="fa-solid fa-phone"></i> 038-123456</a>
+        <a href="mailto:info@disorn-tech.ac.th"><i class="fa-solid fa-envelope"></i> info@disorn-tech.ac.th</a>
+        <a href="https://maps.google.com/?q=สถาบันเทคโนโลยีดิศร" target="_blank" rel="noopener noreferrer">
+          <i class="fa-solid fa-location-dot"></i> เลขที่ 99 หมู่ 1 ต.บางพระ อ.ศรีราชา จ.ชลบุรี
+        </a>
+      </div>
+
+      <div class="footer-motto">
+        “เรียนดี มีอาชีพ มีอนาคต”
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       JAVASCRIPT: ตั้งค่าภาพหน้าปกจากลิงก์เว็บอื่น, สไลด์ข่าว, ป๊อปอัพ และค้นหา
+       ========================================================================= -->
+  <script>
+    // =========================================================================
+    // [ช่องใส่ลิงก์ภาพหน้าปกจากเว็บอื่น]
+    // วางลิงก์รูปภาพจากเว็บไซต์อื่น (หรือลิงก์แชร์ Google Drive) ลงใน COVER_IMAGE_URL ได้เลย
+    // =========================================================================
+    const COVER_IMAGE_URL = "https://lh3.googleusercontent.com/LmS29cpzSodDgvDNlHdD1Vu45JGyPs_e5i9a0X2gqZdce-zCyOqzq9yRQgNtjIBg65YkKn2bwk-Z3j9cMw=w1686";
+
+    function resolveCoverImageUrl(url) {
+      if (!url) return "";
+      const cleanUrl = url.trim();
+      const driveMatch = cleanUrl.match(/(?:\/d\/|id=)([a-zA-Z0-9_-]{25,})/);
+      if (driveMatch && driveMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+      }
+      return cleanUrl;
+    }
+
+    function setCoverImage(url) {
+      const finalUrl = resolveCoverImageUrl(url);
+      if (finalUrl) {
+        document.documentElement.style.setProperty('--hero-bg-image', `url('${finalUrl}')`);
+      }
+    }
+
+    // ระบบสไลด์ข่าวประชาสัมพันธ์ (เลื่อนอัตโนมัติ + กดปุ่มซ้ายขวาได้)
+    let currentNewsIndex = 0;
+    let newsAutoTimer = null;
+
+    function initNewsCarousel() {
+      const track = document.getElementById("newsTrack");
+      const dotsContainer = document.getElementById("newsDots");
+      const carousel = document.getElementById("newsCarousel");
+      if (!track || !dotsContainer || !carousel) return;
+
+      const slides = track.querySelectorAll(".news-slide");
+      const totalSlides = slides.length;
+      if (totalSlides === 0) return;
+
+      dotsContainer.innerHTML = "";
+      slides.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "carousel-dot" + (idx === 0 ? " active" : "");
+        dot.setAttribute("aria-label", `ไปยังข่าวที่ ${idx + 1}`);
+        dot.addEventListener("click", () => {
+          goToNewsSlide(idx);
+          resetNewsAutoPlay();
+        });
+        dotsContainer.appendChild(dot);
+      });
+
+      carousel.addEventListener("mouseenter", () => clearInterval(newsAutoTimer));
+      carousel.addEventListener("mouseleave", startNewsAutoPlay);
+
+      startNewsAutoPlay();
+    }
+
+    function goToNewsSlide(index) {
+      const track = document.getElementById("newsTrack");
+      const dots = document.querySelectorAll("#newsDots .carousel-dot");
+      const totalSlides = track ? track.querySelectorAll(".news-slide").length : 0;
+      if (!track || totalSlides === 0) return;
+
+      currentNewsIndex = (index + totalSlides) % totalSlides;
+      track.style.transform = `translateX(-${currentNewsIndex * 100}%)`;
+
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("active", idx === currentNewsIndex);
+      });
+    }
+
+    function moveNewsSlide(step) {
+      goToNewsSlide(currentNewsIndex + step);
+      resetNewsAutoPlay();
+    }
+
+    function startNewsAutoPlay() {
+      clearInterval(newsAutoTimer);
+      newsAutoTimer = setInterval(() => {
+        goToNewsSlide(currentNewsIndex + 1);
+      }, 4000);
+    }
+
+    function resetNewsAutoPlay() {
+      startNewsAutoPlay();
+    }
+
+    // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+    document.addEventListener("DOMContentLoaded", () => {
+      setCoverImage(COVER_IMAGE_URL);
+      initNewsCarousel();
+
+      setTimeout(() => {
+        const popup = document.getElementById("royalPopup");
+        if (popup) popup.classList.add("show");
+      }, 400);
+    });
+
+    function closePopup() {
+      const popup = document.getElementById("royalPopup");
+      if (popup) popup.classList.remove("show");
+    }
+
+    const royalPopupEl = document.getElementById("royalPopup");
+    if (royalPopupEl) {
+      royalPopupEl.addEventListener("click", function(e) {
+        if (e.target === this) closePopup();
+      });
+    }
+
+    function handleSearch(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById("searchInput");
+      const keyword = inputEl ? inputEl.value.trim() : "";
+      if (keyword) {
+        window.open(`https://www.google.com/search?q=${encodeURIComponent("สถาบันเทคโนโลยีดิศร " + keyword)}`, "_blank", "noopener,noreferrer");
+      }
+    }
+  </script>
 </body>
 </html>
